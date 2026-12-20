@@ -32,3 +32,42 @@ async def status():
         "status": "Online",
         "version": "1.0"
     }
+
+import os
+import subprocess
+
+CLIP_FOLDER = "clips"
+os.makedirs(CLIP_FOLDER, exist_ok=True)
+
+
+@app.get("/clip")
+async def create_clip():
+    video_url = os.getenv("VIDEO_URL")
+
+    if not video_url:
+        return {
+            "status": "error",
+            "message": "Add VIDEO_URL in Render Environment"
+        }
+
+    try:
+        subprocess.run([
+            "yt-dlp",
+            "-f", "best[height<=720]",
+            "--download-sections", "*00:01:00-00:01:40",
+            "--force-keyframes-at-cuts",
+            "-o", "clips/source.%(ext)s",
+            video_url
+        ], check=True)
+
+        return {
+            "status": "success",
+            "message": "40-second clip created",
+            "folder": CLIP_FOLDER
+        }
+
+    except Exception as e:
+        return {
+            "status": "error",
+            "message": str(e)
+        }
