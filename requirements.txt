@@ -4,3 +4,5 @@ uvicorn
 requests
 yt-dlp
 python-multipart
+moviepy
+imageio-ffmpeg
